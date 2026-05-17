@@ -5,6 +5,7 @@ import 'locomotive-scroll/dist/locomotive-scroll.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
+
 window.addEventListener('load', () => {
     // Locomotive Scroll
     const locomotiveScroll = new LocomotiveScroll({
@@ -54,6 +55,10 @@ window.addEventListener('load', () => {
             y: '-100%',
             duration: 1,
             ease: 'power4.inOut',
+            onComplete: () => {
+                locomotiveScroll.update();
+                ScrollTrigger.refresh();
+            }
         })
         .from('.hero-title', {
             y: 100,
@@ -74,6 +79,13 @@ window.addEventListener('load', () => {
             ease: 'back.out(1.7)',
         }, '-=0.6');
 
+    // Handle resize to update locomotive scroll
+    const resizeObserver = new ResizeObserver(() => {
+        locomotiveScroll.update();
+        ScrollTrigger.refresh();
+    });
+    resizeObserver.observe(document.querySelector('#smooth-wrapper'));
+
     // Mobile Menu
     const menuToggle = document.getElementById('menu-toggle');
     const closeMenu = document.getElementById('close-menu');
@@ -93,8 +105,22 @@ window.addEventListener('load', () => {
     }
 
     mobileLinks.forEach(link => {
-        link.addEventListener('click', () => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
             mobileMenu.classList.remove('active');
+            // Smooth scroll to section using Locomotive Scroll
+            const targetId = link.getAttribute('href');
+            const target = document.querySelector(targetId);
+            if (target) {
+                locomotiveScroll.scrollTo(target);
+            }
+        });
+    });
+
+    const desktopLinks = document.querySelectorAll('.nav-link');
+    desktopLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
             // Smooth scroll to section using Locomotive Scroll
             const targetId = link.getAttribute('href');
             const target = document.querySelector(targetId);
